@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MENDLIGHT — sew the forgery shut</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #f3e9d2; --dim: #b8a888; --gold: #e8b64c; --gold2: #ffd98a;
+    --panel: #1d1830; --panel2: #282040; --line: #4a3f6e; --red: #ff6b6b; --teal: #5fd4c4;
+  }
+  body {
+    font-family: Georgia, "Times New Roman", serif; color: var(--ink);
+    background: radial-gradient(1100px 520px at 50% -10%, #3a2c5e 0%, #191430 55%, #100c22 100%);
+    min-height: 100vh; padding: 8px 12px; overflow-x: hidden;
+  }
+  header { display: flex; align-items: center; gap: 14px; max-width: 1260px; margin: 0 auto; }
+  h1 { font-size: 27px; letter-spacing: 4px; color: var(--gold2); text-shadow: 0 2px 14px rgba(232,182,76,.45); white-space: nowrap; }
+  h1 .needle { color: var(--teal); }
+  .tag { font-size: 12.5px; color: var(--dim); font-style: italic; max-width: 300px; line-height: 1.25; }
+  .pills { display: flex; gap: 7px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .pill {
+    background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line);
+    border-radius: 10px; padding: 4px 11px; text-align: center; min-width: 74px;
+  }
+  .pill b { display: block; font-size: 17px; color: #fff; font-family: "Trebuchet MS", sans-serif; line-height: 1.1; }
+  .pill span { font-size: 9.5px; letter-spacing: 1.6px; color: var(--dim); text-transform: uppercase; }
+  .pill.hot b { color: var(--gold2); }
+  .pill.low b { color: var(--red); }
+  nav { display: flex; gap: 7px; max-width: 1260px; margin: 7px auto 0; align-items: center; }
+  button {
+    font-family: "Trebuchet MS", sans-serif; font-size: 13px; cursor: pointer; color: var(--ink);
+    background: linear-gradient(180deg, #3b2f63, #2a2150); border: 1px solid var(--line);
+    border-radius: 9px; padding: 5px 13px; transition: transform .08s, border-color .15s;
+  }
+  button:hover { border-color: var(--gold); transform: translateY(-1px); }
+  button:disabled { opacity: .45; cursor: default; transform: none; }
+  button.primary { background: linear-gradient(180deg, #c98f2b, #9c6c1a); color: #fff7e0; border-color: var(--gold); font-weight: bold; }
+  .scene-tabs { display: flex; gap: 5px; margin-left: auto; }
+  .scene-tabs button { padding: 5px 9px; font-size: 12px; }
+  .scene-tabs button.on { border-color: var(--gold); color: var(--gold2); background: linear-gradient(180deg, #57431f, #3d2f16); }
+  main { max-width: 1260px; margin: 8px auto 0; }
+  #play { display: grid; grid-template-columns: 1fr 1fr 208px; gap: 10px; align-items: start; }
+  figure {
+    background: linear-gradient(180deg, #241c42, #171233); border: 1px solid var(--line);
+    border-radius: 14px; padding: 7px 7px 5px; box-shadow: 0 10px 28px rgba(0,0,0,.45);
+  }
+  figure.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 10px 28px rgba(0,0,0,.45); }
+  figcaption {
+    display: flex; justify-content: space-between; font-family: "Trebuchet MS", sans-serif;
+    font-size: 11px; letter-spacing: 2px; color: var(--dim); padding: 0 3px 5px; text-transform: uppercase;
+  }
+  figcaption b { color: var(--gold2); }
+  canvas { width: 100%; height: auto; display: block; border-radius: 9px; cursor: crosshair; background: #222; }
+  aside {
+    background: linear-gradient(180deg, #241c42, #171233); border: 1px solid var(--line);
+    border-radius: 14px; padding: 10px 12px; min-height: 100%;
+  }
+  aside h2 { font-size: 13px; letter-spacing: 2.5px; color: var(--gold2); text-transform: uppercase; margin-bottom: 3px; }
+  aside .sub { font-size: 11.5px; color: var(--dim); font-style: italic; margin-bottom: 8px; line-height: 1.3; }
+  #ledger { list-style: none; font-size: 12.5px; line-height: 1.55; font-family: "Trebuchet MS", sans-serif; }
+  #ledger li { color: #8d81ad; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ledger li.done { color: var(--ink); }
+  #ledger li.done::before { content: "✂ "; color: var(--gold); }
+  #ledger li.todo::before { content: "· "; color: var(--line); }
+  #msg {
+    max-width: 1260px; margin: 8px auto 0; min-height: 21px; font-size: 14.5px; text-align: center; color: var(--gold2);
+  }
+  #msg.bad { color: var(--red); }
+  footer { max-width: 1260px; margin: 2px auto 0; text-align: center; font-size: 11.5px; color: var(--dim); font-family: "Trebuchet MS", sans-serif; }
+  kbd { background: #2c2350; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 10.5px; }
+  .view { display: none; }
+  .view.on { display: block; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card {
+    background: linear-gradient(180deg, #2a2150, #1a1438); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; cursor: pointer; text-align: left; width: 100%;
+  }
+  .card:hover { border-color: var(--gold); }
+  .card h3 { font-size: 19px; color: #fff; letter-spacing: 1px; }
+  .card .meta { font-family: "Trebuchet MS", sans-serif; font-size: 12.5px; color: var(--dim); margin-top: 5px; line-height: 1.6; }
+  .stars { color: var(--gold); font-size: 18px; letter-spacing: 3px; }
+  .stars .off { color: #4a3f6e; }
+  table { width: 100%; border-collapse: collapse; font-family: "Trebuchet MS", sans-serif; font-size: 13.5px;
+    background: linear-gradient(180deg, #241c42, #171233); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #332a58; }
+  th { color: var(--gold2); letter-spacing: 1px; font-size: 11.5px; text-transform: uppercase; background: #2c2350; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.total td { font-weight: bold; color: #fff; border-top: 2px solid var(--gold); }
+  .grade { font-size: 44px; color: var(--gold2); font-weight: bold; text-shadow: 0 2px 16px rgba(232,182,76,.5); }
+  .audit-head { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
+  .audit-head p { color: var(--dim); font-style: italic; font-size: 13.5px; line-height: 1.4; }
+  @media (max-width: 900px) { #play { grid-template-columns: 1fr; } .cards { grid-template-columns: 1fr 1fr; } .tag { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MEND<span class="needle">LIGHT</span></h1>
+  <div class="tag">The right picture is a forgery that heals — find each lie and sew it shut with gold thread.</div>
+  <div class="pills">
+    <div class="pill hot"><b id="p-remain">7</b><span>left to mend</span></div>
+    <div class="pill"><b id="p-thread">40</b><span>gold thread</span></div>
+    <div class="pill"><b id="p-time">2:30</b><span>clock</span></div>
+    <div class="pill"><b id="p-streak">×1</b><span>streak</span></div>
+    <div class="pill"><b id="p-score">0</b><span>score</span></div>
+  </div>
+</header>
+<nav>
+  <button id="btn-hint" class="primary">✦ Hint −12 thread</button>
+  <button id="btn-atlas">Atlas of Mends</button>
+  <button id="btn-audit">Mend Audit</button>
+  <button id="btn-restart">Restart scene</button>
+  <button id="btn-next" class="primary" style="display:none">Next scene →</button>
+  <div class="scene-tabs" id="tabs"></div>
+</nav>
+<main>
+  <section id="view-play" class="view on">
+    <div id="play">
+      <figure id="fig-left"><figcaption><span><b>I</b> · The original</span><span id="cap-left">Dawn Harbor</span></figcaption>
+        <canvas id="cv-left" width="500" height="320"></canvas></figure>
+      <figure id="fig-right"><figcaption><span><b>II</b> · The forgery</span><span>it heals as you mend</span></figcaption>
+        <canvas id="cv-right" width="500" height="320"></canvas></figure>
+      <aside>
+        <h2>Mend ledger</h2>
+        <div class="sub" id="ledger-sub">Every lie you sew shut is named here. Mend +6 thread · a fray costs 8s and 8 thread.</div>
+        <ul id="ledger"></ul>
+      </aside>
+    </div>
+  </section>
+  <section id="view-atlas" class="view">
+    <div class="audit-head"><div class="grade">✂</div>
+      <p><b style="color:#ffd98a">Atlas of Mends</b> — six forged canvases, 54 lies in all.
+      Pick a scene; your best stars are kept. Par is the clock a careful tailor beats.</p></div>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section id="view-audit" class="view">
+    <div class="audit-head"><div class="grade" id="grade">–</div>
+      <p id="grade-note"><b style="color:#ffd98a">Mend Audit</b> — the tailor's ledger for this sitting.</p></div>
+    <table id="audit-table"></table>
+  </section>
+</main>
+<div id="msg">Compare the two pictures. Click a difference on either one to sew it shut.</div>
+<footer>
+  Click either picture · <kbd>←↑↓→</kbd> move needle · <kbd>Tab</kbd> switch picture · <kbd>Enter</kbd> stitch ·
+  <kbd>H</kbd> hint · <kbd>1</kbd>–<kbd>6</kbd> scenes · <kbd>A</kbd> atlas · <kbd>U</kbd> audit
+</footer>
+<script>
+"use strict";
+/* ================= MENDLIGHT =================
+   Spot-the-difference where the forgery heals: a found difference is
+   ringed with a dashed gold stitch on BOTH panels and the altered
+   object on the right visibly reverts to the original. Thread is the
+   economy: mend +6, a mistaken click frays the canvas (-8s, -8 thread,
+   streak lost), a hint shimmer costs 12 thread. Six canvas-painted
+   scenes, 54 named differences, deterministic seeded detail. */
+const W = 500, H = 320;
+const $ = id => document.getElementById(id);
+const cvL = $("cv-left"), cvR = $("cv-right");
+const ctxL = cvL.getContext("2d"), ctxR = cvR.getContext("2d");
+
+/* Deterministic seeded RNG so every sitting paints identical detail. */
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+/* ---- tiny canvas helpers ---- */
+function rect(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
+function circ(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+function ell(c, x, y, rx, ry, col, rot) {
+  c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, 7); c.fill();
+}
+function line(c, x1, y1, x2, y2, col, w) {
+  c.strokeStyle = col; c.lineWidth = w || 2; c.lineCap = "round";
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+}
+function tri(c, x1, y1, x2, y2, x3, y3, col) {
+  c.fillStyle = col; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.closePath(); c.fill();
+}
+function rrect(c, x, y, w, h, r, col) {
+  c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
+}
+function txt(c, s, x, y, size, col, align, bold) {
+  c.fillStyle = col; c.font = (bold ? "bold " : "") + size + "px Georgia, serif";
+  c.textAlign = align || "center"; c.textBaseline = "middle"; c.fillText(s, x, y);
+}
+function sky(c, stops) {
+  const g = c.createLinearGradient(0, 0, 0, H);
+  for (const [p, col] of stops) g.addColorStop(p, col);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+function starShape(c, x, y, r, col) {
+  c.fillStyle = col; c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.45 : r;
+    const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+    i ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.closePath(); c.fill();
+}
+function glow(c, x, y, r, col) {
+  const g = c.createRadialGradient(x, y, 1, x, y, r);
+  g.addColorStop(0, col); g.addColorStop(1, "rgba(255,220,150,0)");
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+}
+/* ---- difference objects: paint(c, d, value) draws ONE version ----
+   value = d.a on the original (and on the forgery once mended),
+   value = d.b on the unmended forgery. That single switch is the heal. */
+function paintDiff(c, d, v) {
+  const x = d.x, y = d.y;
+  switch (d.k) {
+    case "flag":
+      line(c, x, y + 22, x, y - 24, "#5a4632", 3);
+      tri(c, x, y - 24, x + 30, y - 16, x, y - 7, v);
+      circ(c, x, y - 26, 3.5, "#e8b64c"); break;
+    case "orb":
+      glow(c, x, y, 26, "rgba(255,214,140,.55)");
+      circ(c, x, y, 11, v); circ(c, x - 3, y - 3, 4, "rgba(255,255,255,.75)"); break;
+    case "bird":
+      if (v) {
+        ell(c, x, y, 13, 8, "#33415e"); circ(c, x + 11, y - 6, 6, "#33415e");
+        tri(c, x + 16, y - 6, x + 25, y - 3, x + 16, y - 1, "#e8b64c");
+        tri(c, x - 11, y, x - 24, y - 7, x - 20, y + 4, "#26324c");
+        circ(c, x + 13, y - 7, 1.6, "#fff");
+        line(c, x - 2, y + 8, x - 2, y + 15, "#8a6a3a", 2);
+        line(c, x + 4, y + 8, x + 4, y + 15, "#8a6a3a", 2);
+      } else { ell(c, x, y + 4, 16, 5, "rgba(255,255,255,.18)"); }
+      break;
+    case "flower":
+      line(c, x, y + 18, x, y, "#3e7d4e", 3);
+      ell(c, x - 7, y + 10, 7, 3.5, "#4c945e", -0.6);
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        ell(c, x + Math.cos(a) * 8, y - 4 + Math.sin(a) * 8, 6.5, 4.5, v, a);
+      }
+      circ(c, x, y - 4, 4.5, "#ffe9a8"); break;
+    case "sign":
+      line(c, x, y + 26, x, y + 8, "#5a4632", 4);
+      rrect(c, x - 34, y - 16, 68, 27, 5, "#7a5a38");
+      rrect(c, x - 30, y - 12, 60, 19, 4, "#f3e3bd");
+      txt(c, v, x, y - 2, 13, "#5a3d22", "center", true); break;
+    case "win":
+      rrect(c, x - 15, y - 20, 30, 40, 3, "#4a3a28");
+      rect(c, x - 11, y - 16, 22, 32, v ? "#ffd98a" : "#2c3550");
+      if (v) glow(c, x, y, 30, "rgba(255,214,140,.4)");
+      line(c, x, y - 16, x, y + 16, "#4a3a28", 3);
+      line(c, x - 11, y, x + 11, y, "#4a3a28", 3); break;
+    case "sail":
+      line(c, x, y + 16, x, y - 34, "#5a4632", 3);
+      tri(c, x + 3, y - 32, x + 3, y + 12, x + 30, y + 12, v);
+      tri(c, x - 3, y - 26, x - 3, y + 12, x - 22, y + 12, "#f6ecd4");
+      tri(c, x - 26, y + 16, x + 34, y + 16, x + 24, y + 28, "#8a4a34");
+      rect(c, x - 26, y + 13, 60, 5, "#6e3826"); break;
+    case "cup":
+      rrect(c, x - 13, y - 8, 26, 20, 4, v);
+      c.strokeStyle = v; c.lineWidth = 4;
+      c.beginPath(); c.arc(x + 16, y + 2, 7, -1.2, 1.2); c.stroke();
+      ell(c, x, y - 8, 13, 3.5, "#6e4a2f");
+      line(c, x - 5, y - 15, x - 7, y - 24, "rgba(255,255,255,.65)", 2.5);
+      line(c, x + 4, y - 15, x + 2, y - 25, "rgba(255,255,255,.65)", 2.5); break;
+    case "umb":
+      line(c, x, y + 30, x, y - 6, "#5a4632", 3.5);
+      c.fillStyle = v; c.beginPath(); c.arc(x, y - 4, 34, Math.PI, 0); c.closePath(); c.fill();
+      for (let i = -2; i <= 2; i++)
+        line(c, x, y - 36, x + i * 16, y - 5, "rgba(255,255,255,.5)", 2);
+      circ(c, x, y - 38, 3.5, "#e8b64c"); break;
+    case "star":
+      if (v) { glow(c, x, y, 24, "rgba(255,230,160,.6)"); starShape(c, x, y, 13, "#ffe9a8"); }
+      else circ(c, x, y, 2, "rgba(255,255,255,.5)");
+      break;
+    case "clock": {
+      circ(c, x, y, 20, "#f6ecd4");
+      c.strokeStyle = "#5a4632"; c.lineWidth = 4;
+      c.beginPath(); c.arc(x, y, 20, 0, 7); c.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        circ(c, x + Math.cos(a) * 15.5, y + Math.sin(a) * 15.5, 1.4, "#8a6a3a");
+      }
+      const ha = (v % 12) / 12 * Math.PI * 2 - Math.PI / 2;
+      const ma = ((v * 7) % 60) / 60 * Math.PI * 2 - Math.PI / 2;
+      line(c, x, y, x + Math.cos(ha) * 10, y + Math.sin(ha) * 10, "#33415e", 4);
+      line(c, x, y, x + Math.cos(ma) * 15, y + Math.sin(ma) * 15, "#33415e", 2.5);
+      circ(c, x, y, 2.6, "#c94f4f"); break; }
+    case "awn":
+      for (let i = 0; i < 6; i++)
+        tri(c, x - 42 + i * 14, y - 14, x - 28 + i * 14, y - 14, x - 24 + i * 14, y + 12, i % 2 ? "#f6ecd4" : v),
+        tri(c, x - 42 + i * 14, y - 14, x - 24 + i * 14, y + 12, x - 38 + i * 14, y + 12, i % 2 ? "#f6ecd4" : v);
+      rect(c, x - 44, y - 18, 88, 6, "#5a4632"); break;
+    case "cat":
+      ell(c, x, y + 6, 15, 11, v); circ(c, x + 12, y - 6, 9, v);
+      tri(c, x + 5, y - 12, x + 7, y - 21, x + 12, y - 13, v);
+      tri(c, x + 13, y - 13, x + 18, y - 21, x + 20, y - 11, v);
+      c.strokeStyle = v; c.lineWidth = 5; c.lineCap = "round";
+      c.beginPath(); c.moveTo(x - 13, y + 10); c.quadraticCurveTo(x - 26, y + 2, x - 22, y - 12); c.stroke();
+      circ(c, x + 15, y - 7, 1.7, "#20301e"); circ(c, x + 9, y - 7, 1.7, "#20301e"); break;
+    case "book":
+      rrect(c, x - 11, y - 17, 22, 34, 3, v);
+      rect(c, x - 11, y - 17, 5, 34, "rgba(0,0,0,.28)");
+      rect(c, x - 2, y - 11, 10, 3, "#f6ecd4"); rect(c, x - 2, y - 4, 10, 3, "#f6ecd4");
+      starShape(c, x + 3, y + 8, 5, "#ffd98a"); break;
+    case "bottle":
+      rrect(c, x - 9, y - 6, 18, 26, 5, v);
+      rect(c, x - 4, y - 20, 8, 15, v);
+      rect(c, x - 4.5, y - 24, 9, 5, "#c9a45c");
+      rrect(c, x - 6, y + 2, 12, 11, 2, "#f6ecd4");
+      rect(c, x - 6, y - 4, 4, 22, "rgba(255,255,255,.35)"); break;
+    case "hat":
+      ell(c, x, y + 6, 24, 6, v);
+      c.fillStyle = v; c.beginPath(); c.arc(x, y + 6, 14, Math.PI, 0); c.closePath(); c.fill();
+      rect(c, x - 14, y, 28, 6, "rgba(0,0,0,.3)"); break;
+    case "balloon":
+      ell(c, x, y - 14, 15, 18, v);
+      ell(c, x - 5, y - 21, 5, 8, "rgba(255,255,255,.45)", -0.4);
+      tri(c, x - 4, y + 3, x + 4, y + 3, x, y + 9, v);
+      c.strokeStyle = "rgba(60,50,80,.8)"; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(x, y + 9);
+      c.quadraticCurveTo(x - 7, y + 20, x + 2, y + 32); c.stroke(); break;
+    case "candle":
+      rrect(c, x - 6, y - 2, 12, 24, 3, "#f6ecd4");
+      rect(c, x - 10, y + 21, 20, 4, "#8a6a3a");
+      if (v) {
+        glow(c, x, y - 12, 24, "rgba(255,200,110,.65)");
+        ell(c, x, y - 12, 5, 9, "#ffb347"); ell(c, x, y - 9, 2.4, 4.5, "#fff3c4");
+      } else line(c, x, y - 3, x + 3, y - 12, "rgba(160,160,180,.8)", 2);
+      break;
+    case "door":
+      rrect(c, x - 16, y - 26, 32, 54, 8, v);
+      rrect(c, x - 11, y - 20, 22, 18, 4, "rgba(255,255,255,.18)");
+      circ(c, x + 9, y + 4, 3, "#e8b64c"); break;
+    case "fish":
+      ell(c, x, y, 18, 9, v);
+      tri(c, x - 16, y, x - 28, y - 10, x - 28, y + 10, v);
+      tri(c, x - 2, y - 8, x + 6, y - 16, x + 9, y - 7, v);
+      circ(c, x + 11, y - 2, 2.2, "#20303e");
+      c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 2;
+      c.beginPath(); c.arc(x + 4, y, 8, -1, 1); c.stroke(); break;
+    case "plant":
+      tri(c, x - 13, y + 6, x + 13, y + 6, x + 9, y + 24, "#b0603c");
+      rect(c, x - 14, y + 1, 28, 7, "#c9724a");
+      for (let i = 0; i < v; i++) {
+        const a = -Math.PI / 2 + (i - (v - 1) / 2) * 0.42;
+        ell(c, x + Math.cos(a) * 15, y + 2 + Math.sin(a) * 15, 11, 4.5, i % 2 ? "#4c945e" : "#3e7d4e", a);
+      } break;
+    case "planet":
+      glow(c, x, y, 30, "rgba(190,170,255,.35)");
+      circ(c, x, y, 13, v);
+      ell(c, x - 4, y - 4, 5, 3.5, "rgba(255,255,255,.5)", -0.5);
+      c.strokeStyle = "#e8c98a"; c.lineWidth = 4;
+      c.beginPath(); c.ellipse(x, y + 2, 24, 7, -0.28, 0, 7); c.stroke(); break;
+    case "scope": {
+      line(c, x, y + 24, x - 13, y + 40, "#8a6a3a", 4);
+      line(c, x, y + 24, x + 13, y + 40, "#8a6a3a", 4);
+      line(c, x, y + 24, x, y + 42, "#8a6a3a", 4);
+      c.save(); c.translate(x, y + 18); c.rotate(v);
+      rrect(c, -8, -34, 16, 40, 6, "#c9a45c");
+      rrect(c, -10, -40, 20, 10, 4, "#8a6a3a");
+      circ(c, 0, -35, 6, "#bfe3ff"); c.restore(); break; }
+    case "wheel":
+      circ(c, x, y, 17, "#3a3f4a"); circ(c, x, y, 12.5, "#d8d2c4");
+      for (let i = 0; i < v; i++) {
+        const a = i * Math.PI * 2 / v;
+        line(c, x, y, x + Math.cos(a) * 12, y + Math.sin(a) * 12, "#3a3f4a", 3);
+      }
+      circ(c, x, y, 4, "#c94f4f"); break;
+    case "lantern":
+      line(c, x, y - 30, x, y - 16, "#5a4632", 2.5);
+      glow(c, x, y, 28, "rgba(255,214,140,.5)");
+      rrect(c, x - 10, y - 16, 20, 30, 7, v);
+      rect(c, x - 11, y - 19, 22, 5, "#5a4632");
+      rect(c, x - 11, y + 13, 22, 5, "#5a4632");
+      line(c, x, y - 14, x, y + 12, "rgba(90,70,50,.6)", 2); break;
+  }
+}
+function D(name, x, y, r, k, a, b) { return { name, x, y, r, k, a, b }; }
+
+/* ---- scene backdrops (everything except the difference objects) ---- */
+function paintHarbor(c, t) {
+  sky(c, [[0, "#7fb2d9"], [0.45, "#f6c98b"], [0.62, "#f9e0ae"], [1, "#f9e0ae"]]);
+  glow(c, 392, 88, 74, "rgba(255,220,150,.8)"); circ(c, 392, 88, 27, "#ffe9a8");
+  const r = rng(11);
+  c.fillStyle = "rgba(255,255,255,.75)";
+  for (let i = 0; i < 7; i++) { const x = r() * W, y = 18 + r() * 70; ell(c, x, y, 26 + r() * 22, 8, "rgba(255,255,255,.7)"); ell(c, x + 18, y + 4, 20, 6, "rgba(255,255,255,.6)"); }
+  rect(c, 0, 196, W, 124, "#3e7d9c");
+  const g = c.createLinearGradient(0, 196, 0, H);
+  g.addColorStop(0, "rgba(255,220,160,.5)"); g.addColorStop(0.35, "rgba(255,220,160,0)");
+  c.fillStyle = g; c.fillRect(0, 196, W, 124);
+  const r2 = rng(23);
+  for (let i = 0; i < 46; i++) {
+    const x = r2() * W, y = 206 + r2() * 104, w = 12 + r2() * 26;
+    line(c, x, y, x + w, y, "rgba(255,255,255," + (0.14 + r2() * 0.3) + ")", 2);
+  }
+  /* lighthouse on its rock */
+  ell(c, 74, 212, 62, 20, "#6e6258"); ell(c, 74, 204, 48, 15, "#857768");
+  tri(c, 52, 206, 96, 206, 88, 96, "#f6ecd4"); tri(c, 52, 206, 96, 206, 88, 96, "rgba(0,0,0,0)");
+  c.save(); c.beginPath(); c.moveTo(52, 206); c.lineTo(96, 206); c.lineTo(88, 96); c.lineTo(60, 96); c.closePath(); c.clip();
+  rect(c, 48, 96, 52, 112, "#f6ecd4");
+  rect(c, 48, 122, 52, 20, "#c94f4f"); rect(c, 48, 162, 52, 20, "#c94f4f");
+  c.restore();
+  rect(c, 56, 86, 36, 12, "#33415e");
+  /* harbour houses */
+  const houses = [[150, "#e8a87c"], [206, "#d98c8c"], [262, "#a8c8a0"], [430, "#e8c98a"]];
+  for (const [hx, col] of houses) {
+    rect(c, hx, 140, 48, 58, col);
+    tri(c, hx - 5, 142, hx + 53, 142, hx + 24, 114, "#8a4a34");
+    rect(c, hx + 8, 156, 12, 14, "#5a6a86"); rect(c, hx + 29, 156, 12, 14, "#5a6a86");
+  }
+  rect(c, 0, 192, W, 9, "#8a6a4a");
+  for (let x = 8; x < W; x += 34) rect(c, x, 192, 5, 16, "#6e5236");
+  /* crates and barrels on the pier */
+  rrect(c, 316, 168, 30, 26, 3, "#a87c4c"); line(c, 316, 181, 346, 181, "#7a5a34", 3);
+  rrect(c, 352, 174, 24, 20, 3, "#b98c56");
+  ell(c, 118, 186, 13, 8, "#8a5a3c"); rect(c, 105, 172, 26, 15, "#a06a42");
+  /* distant gulls */
+  const r3 = rng(7);
+  c.strokeStyle = "rgba(51,65,94,.8)"; c.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    const x = 180 + r3() * 280, y = 34 + r3() * 60;
+    c.beginPath(); c.arc(x - 7, y, 7, 3.4, 5.6); c.stroke();
+    c.beginPath(); c.arc(x + 7, y, 7, 3.8, 6.0); c.stroke();
+  }
+  txt(c, "· dawn ·", 452, 302, 12, "rgba(255,255,255,.75)", "center", false);
+}
+function paintCafe(c, t) {
+  sky(c, [[0, "#f2d8b0"], [1, "#e8c090"]]);
+  rect(c, 0, 0, W, 238, "#e9c79a");
+  const r = rng(31);
+  for (let i = 0; i < 60; i++) rect(c, r() * W, r() * 230, 26, 3, "rgba(180,130,80,.25)");
+  rect(c, 0, 238, W, 82, "#9c7a56");
+  const r2 = rng(37);
+  for (let i = 0; i < 40; i++) ell(c, r2() * W, 246 + r2() * 66, 16 + r2() * 14, 5, "rgba(120,90,60,.35)");
+  /* big café window + door frame (door itself is a difference in garden, here fixed) */
+  rrect(c, 36, 84, 150, 118, 8, "#5a4632");
+  rect(c, 44, 92, 134, 102, "#bfe0e8");
+  line(c, 111, 92, 111, 194, "#5a4632", 5);
+  ell(c, 84, 128, 30, 44, "rgba(255,255,255,.35)", 0.4);
+  txt(c, "CAFÉ", 111, 66, 26, "#7a4a2a", "center", true);
+  /* awning support poles (the striped canopy itself is a difference) */
+  line(c, 262, 132, 262, 238, "#8a6a4a", 4); line(c, 338, 132, 338, 238, "#8a6a4a", 4);
+  /* string lights */
+  c.strokeStyle = "#5a4632"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, 26); c.quadraticCurveTo(250, 74, 500, 22); c.stroke();
+  for (let i = 0; i <= 10; i++) {
+    const u = i / 10, x = u * 500, y = 26 + (74 - 26) * 2 * u * (1 - u) + (22 - 26) * u * u + 8;
+    circ(c, x, y + 6, 4.5, i % 2 ? "#ffd98a" : "#ffb3a0");
+    glow(c, x, y + 6, 13, "rgba(255,214,140,.45)");
+  }
+  /* tables and chairs */
+  for (const tx of [120, 300, 430]) {
+    ell(c, tx, 248, 44, 10, "#f6ecd4"); rect(c, tx - 3, 248, 6, 34, "#5a4632");
+    ell(c, tx, 284, 20, 5, "#5a4632");
+    rrect(c, tx - 66, 238, 26, 34, 5, "#7a9c6e"); rrect(c, tx + 42, 238, 26, 34, 5, "#7a9c6e");
+  }
+  /* planters */
+  for (const px of [36, 462]) {
+    tri(c, px - 18, 268, px + 18, 268, px + 13, 296, "#b0603c");
+    circ(c, px - 10, 256, 13, "#4c945e"); circ(c, px + 9, 252, 15, "#3e7d4e"); circ(c, px, 242, 12, "#5aa86e");
+  }
+}
+function paintGarden(c, t) {
+  sky(c, [[0, "#141c3e"], [0.6, "#24305e"], [1, "#2e3a66"]]);
+  const r = rng(41);
+  for (let i = 0; i < 90; i++) circ(c, r() * W, r() * 190, r() * 1.7 + 0.5, "rgba(255,255,255," + (0.35 + r() * 0.6) + ")");
+  glow(c, 438, 52, 52, "rgba(240,240,210,.5)");
+  circ(c, 438, 52, 24, "#f2ecd8"); circ(c, 428, 46, 5, "#d8d2ba"); circ(c, 446, 60, 4, "#d8d2ba");
+  /* hedges and trees */
+  rect(c, 0, 218, W, 102, "#1e3a2a");
+  for (let x = 6; x < W; x += 42) { circ(c, x, 224, 26, "#26503a"); circ(c, x + 20, 216, 20, "#2e5c42"); }
+  for (const tx of [58, 452]) {
+    rect(c, tx - 5, 150, 10, 84, "#3a2c20");
+    circ(c, tx, 118, 44, "#22462f"); circ(c, tx - 30, 140, 30, "#26503a"); circ(c, tx + 30, 140, 30, "#1e3f2c");
+  }
+  /* winding path + pond */
+  c.fillStyle = "#8a8272";
+  c.beginPath(); c.moveTo(218, 320); c.quadraticCurveTo(240, 262, 252, 226);
+  c.lineTo(282, 226); c.quadraticCurveTo(282, 272, 306, 320); c.closePath(); c.fill();
+  ell(c, 392, 282, 74, 26, "#2a4a72"); ell(c, 392, 278, 62, 20, "#35608f");
+  ell(c, 420, 274, 22, 5, "rgba(240,240,210,.55)");
+  /* bench + fence */
+  rect(c, 108, 252, 74, 7, "#7a5a38"); rect(c, 108, 236, 74, 6, "#8a6a42");
+  rect(c, 114, 259, 7, 22, "#5a4632"); rect(c, 168, 259, 7, 22, "#5a4632");
+  for (let x = 196; x < 330; x += 18) { rect(c, x, 196, 5, 30, "#c9bda2"); tri(c, x - 1, 196, x + 6, 196, x + 2.5, 188, "#c9bda2"); }
+  rect(c, 194, 206, 140, 5, "#b3a58c");
+  const r2 = rng(43);
+  for (let i = 0; i < 26; i++) circ(c, r2() * W, 238 + r2() * 74, 2.6, ["#e88ca0", "#f2d38a", "#c9a8e8"][i % 3]);
+  for (let i = 0; i < 12; i++) { const x = r2() * W, y = 180 + r2() * 110; glow(c, x, y, 8, "rgba(255,240,170,.5)"); circ(c, x, y, 1.8, "#fff3b0"); }
+}
+function paintStation(c, t) {
+  sky(c, [[0, "#a8cce8"], [0.55, "#dceef8"], [1, "#f2ecd8"]]);
+  /* alpine peaks */
+  tri(c, -30, 210, 130, 40, 280, 210, "#7a90ae");
+  tri(c, 96, 78, 130, 40, 166, 80, "#ffffff"); tri(c, 112, 92, 130, 40, 150, 94, "#eef4fa");
+  tri(c, 190, 210, 360, 26, 520, 210, "#68809e");
+  tri(c, 322, 66, 360, 26, 400, 68, "#ffffff");
+  rect(c, 0, 206, W, 114, "#e8eef2");
+  const r = rng(53);
+  for (let i = 0; i < 30; i++) ell(c, r() * W, 216 + r() * 96, 14 + r() * 18, 4, "rgba(170,195,220,.5)");
+  /* pines */
+  for (const px of [26, 66, 462]) {
+    rect(c, px - 3, 196, 6, 22, "#5a4632");
+    tri(c, px - 20, 200, px + 20, 200, px, 156, "#2e5c42");
+    tri(c, px - 15, 172, px + 15, 172, px, 134, "#35684c");
+    tri(c, px - 8, 146, px + 8, 146, px, 122, "#ffffff");
+  }
+  /* station building */
+  rect(c, 150, 128, 200, 92, "#e3d3ae");
+  tri(c, 138, 130, 362, 130, 250, 92, "#8a4a34");
+  rect(c, 138, 126, 224, 8, "#6e3826");
+  rect(c, 168, 152, 30, 34, "#5a6a86"); rect(c, 302, 152, 30, 34, "#5a6a86");
+  /* platform + tracks */
+  rect(c, 0, 220, W, 26, "#9aa4ae"); rect(c, 0, 220, W, 5, "#f2d38a");
+  rect(c, 0, 262, W, 58, "#6e6258");
+  for (let x = 4; x < W; x += 30) rect(c, x, 272, 18, 7, "#4a3a28");
+  rect(c, 0, 268, W, 5, "#c9cfd6"); rect(c, 0, 288, W, 5, "#c9cfd6");
+  /* train body (one wheel is a difference) */
+  rrect(c, 330, 196, 158, 62, 10, "#b8433c");
+  rect(c, 330, 196, 158, 16, "#93322c");
+  for (let i = 0; i < 4; i++) rrect(c, 344 + i * 36, 220, 26, 22, 4, "#cfe6f2");
+  circ(c, 356, 262, 13, "#3a3f4a"); circ(c, 462, 262, 13, "#3a3f4a");
+  txt(c, "ALPEN", 409, 205, 12, "#f6ecd4", "center", true);
+}
+function paintMarket(c, t) {
+  sky(c, [[0, "#8ec8e8"], [0.5, "#cfeaf2"], [1, "#f6ecd4"]]);
+  glow(c, 56, 46, 52, "rgba(255,230,160,.75)"); circ(c, 56, 46, 21, "#ffe9a8");
+  const cols = ["#e8a87c", "#d98c8c", "#a8c8a0", "#e8c98a", "#b8a8d8"];
+  for (let i = 0; i < 5; i++) {
+    const x = i * 104 - 6;
+    rect(c, x, 78 + (i % 2) * 16, 96, 140, cols[i]);
+    tri(c, x - 4, 80 + (i % 2) * 16, x + 100, 80 + (i % 2) * 16, x + 48, 48 + (i % 2) * 16, "#8a4a34");
+    rect(c, x + 14, 104 + (i % 2) * 16, 18, 24, "#5a6a86");
+    rect(c, x + 58, 104 + (i % 2) * 16, 18, 24, "#5a6a86");
+  }
+  rect(c, 0, 232, W, 88, "#c9b294");
+  const r = rng(61);
+  for (let i = 0; i < 52; i++) ell(c, r() * W, 240 + r() * 72, 13 + r() * 12, 4.5, "rgba(150,125,90,.4)");
+  /* bunting */
+  c.strokeStyle = "#7a5a38"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, 30); c.quadraticCurveTo(250, 92, 500, 26); c.stroke();
+  const bunt = ["#c94f4f", "#e8b64c", "#5a9c6e", "#5a7dc9", "#c97ab8"];
+  for (let i = 0; i < 14; i++) {
+    const u = (i + 0.5) / 14, x = u * 500;
+    const y = 30 + 2 * u * (1 - u) * 62 + (26 - 30) * u * u;
+    tri(c, x - 10, y, x + 10, y, x, y + 19, bunt[i % 5]);
+  }
+  /* stalls: counters and crates (awnings are differences) */
+  for (const sx of [92, 252, 412]) {
+    rect(c, sx - 56, 216, 112, 12, "#8a5a3c");
+    rect(c, sx - 50, 228, 100, 40, "#a87c4c");
+    line(c, sx - 56, 216, sx - 56, 172, "#6e5236", 5);
+    line(c, sx + 56, 216, sx + 56, 172, "#6e5236", 5);
+  }
+  const r2 = rng(67);
+  for (const sx of [92, 252, 412])
+    for (let i = 0; i < 9; i++)
+      circ(c, sx - 42 + r2() * 84, 206 + r2() * 8, 6.5, ["#e86a4c", "#f2b84c", "#8cc95e", "#c94f6e"][i % 4]);
+  /* fountain edge */
+  ell(c, 252, 300, 86, 17, "#9aa4ae"); ell(c, 252, 296, 74, 13, "#7fc4de");
+}
+function paintObservatory(c, t) {
+  sky(c, [[0, "#0e1430"], [0.65, "#1c2650"], [1, "#2a3468"]]);
+  const r = rng(71);
+  for (let i = 0; i < 130; i++) circ(c, r() * W, r() * 230, r() * 1.8 + 0.4, "rgba(255,255,255," + (0.3 + r() * 0.7) + ")");
+  /* milky way band */
+  c.save(); c.translate(250, 110); c.rotate(-0.5);
+  const g = c.createLinearGradient(0, -46, 0, 46);
+  g.addColorStop(0, "rgba(200,205,255,0)"); g.addColorStop(0.5, "rgba(200,205,255,.20)"); g.addColorStop(1, "rgba(200,205,255,0)");
+  c.fillStyle = g; c.fillRect(-320, -46, 640, 92); c.restore();
+  circ(c, 56, 48, 17, "#f2ecd8"); circ(c, 63, 43, 15, "#141c3e");
+  /* city skyline */
+  const r2 = rng(73);
+  for (let x = 0; x < W; x += 34) {
+    const hgt = 34 + r2() * 46;
+    rect(c, x, 320 - hgt, 30, hgt, "#141a38");
+    for (let i = 0; i < 6; i++)
+      if (r2() > 0.45) rect(c, x + 4 + r2() * 20, 326 - hgt + r2() * (hgt - 14), 4, 5, "#ffd98a");
+  }
+  /* roof terrace */
+  rect(c, 0, 252, W, 68, "#3a3358");
+  for (let x = 0; x < W; x += 44) line(c, x, 252, x - 18, 320, "rgba(20,16,44,.55)", 3);
+  rect(c, 0, 246, W, 8, "#554a7d");
+  /* dome */
+  c.fillStyle = "#8a94b8"; c.beginPath(); c.arc(128, 248, 84, Math.PI, 0); c.closePath(); c.fill();
+  c.fillStyle = "#a8b2d2"; c.beginPath(); c.arc(112, 248, 84, Math.PI, Math.PI * 1.55); c.closePath(); c.fill();
+  rect(c, 40, 244, 176, 10, "#6e789e");
+  c.save(); c.translate(128, 248); c.rotate(-0.62);
+  rect(c, -13, -104, 26, 66, "#2a3468"); c.restore();
+  /* sidereal clock post + railing */
+  line(c, 262, 162, 262, 248, "#554a7d", 6);
+  for (let x = 238; x < W; x += 22) rect(c, x, 224, 4, 26, "#8a94b8");
+  rect(c, 234, 220, 266, 5, "#a8b2d2");
+  /* chart table */
+  rect(c, 330, 268, 96, 8, "#7a5a38"); rect(c, 338, 276, 7, 30, "#5a4632"); rect(c, 412, 276, 7, 30, "#5a4632");
+  rrect(c, 344, 254, 66, 16, 3, "#e8e2cc");
+  circ(c, 362, 262, 3, "#5a7dc9"); circ(c, 388, 258, 2.4, "#c94f4f"); circ(c, 398, 266, 2.6, "#5a9c6e");
+}
+
+/* ---- the six forged canvases: 7+8+9+9+10+11 = 54 differences ---- */
+const SCENES = [
+  { name: "Dawn Harbor", par: 150, paint: paintHarbor, diffs: [
+    D("Lighthouse lamp turned red", 74, 74, 24, "orb", "#ffd98a", "#ff5a4c"),
+    D("Harbour flag recoloured", 456, 128, 30, "flag", "#2e8c82", "#e86a4c"),
+    D("Sail dyed violet", 352, 240, 38, "sail", "#f2d38a", "#8a6ec9"),
+    D("Gull painted out", 300, 74, 28, "bird", 1, 0),
+    D("Cottage window darkened", 228, 176, 26, "win", 1, 0),
+    D("Pier sign renumbered", 168, 224, 38, "sign", "PIER 9", "PIER 6"),
+    D("Buoy swapped to teal", 448, 262, 24, "orb", "#e86a4c", "#2e8c82"),
+  ]},
+  { name: "Café Terrace", par: 165, paint: paintCafe, diffs: [
+    D("Awning stripes turned plum", 300, 118, 52, "awn", "#c94f4f", "#7a4a8c"),
+    D("Espresso cup recoloured", 112, 228, 26, "cup", "#2e8c82", "#e86a9c"),
+    D("Parasol dyed blue", 430, 196, 42, "umb", "#e8b64c", "#5a7dc9"),
+    D("Menu board rewritten", 392, 96, 40, "sign", "MENU", "MENÜ"),
+    D("Café cat turned grey", 196, 282, 30, "cat", "#e8863c", "#8a8f9c"),
+    D("Table flower recoloured", 308, 222, 26, "flower", "#e86a9c", "#5a7dc9"),
+    D("Wine bottle turned amber", 452, 232, 24, "bottle", "#3e7d4e", "#d98c3c"),
+    D("Forgotten hat recoloured", 246, 256, 30, "hat", "#c94f4f", "#2e8c82"),
+  ]},
+  { name: "Night Garden", par: 180, paint: paintGarden, diffs: [
+    D("Bright star erased", 196, 52, 26, "star", 1, 0),
+    D("Path lantern turned violet", 262, 168, 28, "lantern", "#ffd98a", "#b48ce8"),
+    D("Rose recoloured blue", 84, 268, 26, "flower", "#e86a9c", "#6e9ce8"),
+    D("Second rose turned white", 330, 282, 26, "flower", "#c94f6e", "#f2ecd8"),
+    D("Owl painted out", 452, 96, 28, "bird", 1, 0),
+    D("Bench candle snuffed", 146, 222, 26, "candle", 1, 0),
+    D("Fern lost its leaves", 36, 282, 30, "plant", 7, 3),
+    D("Garden cat turned cream", 398, 238, 30, "cat", "#3a3f52", "#e8dcc0"),
+    D("Bed sign renamed", 210, 256, 40, "sign", "ROSES", "LILIES"),
+  ]},
+  { name: "Mountain Station", par: 180, paint: paintStation, diffs: [
+    D("Station clock reset", 250, 156, 30, "clock", 9, 4),
+    D("Platform sign renumbered", 104, 238, 40, "sign", "ALP 4", "ALP 9"),
+    D("Signal flag recoloured", 384, 108, 30, "flag", "#c94f4f", "#5a9c6e"),
+    D("Waiting-room window darkened", 250, 196, 26, "win", 1, 0),
+    D("Train wheel lost spokes", 412, 262, 26, "wheel", 8, 4),
+    D("Signal lamp turned green", 300, 238, 24, "orb", "#ff5a4c", "#5ad48c"),
+    D("Traveller's hat recoloured", 176, 238, 30, "hat", "#7a4a2a", "#c94f6e"),
+    D("Timetable book recoloured", 140, 204, 24, "book", "#2e5c8c", "#c94f4f"),
+    D("Alpine chough painted out", 84, 96, 28, "bird", 1, 0),
+  ]},
+  { name: "Market Square", par: 195, paint: paintMarket, diffs: [
+    D("Fruit-stall awning turned teal", 92, 168, 52, "awn", "#e8863c", "#2e8c82"),
+    D("Book-stall awning turned plum", 412, 168, 52, "awn", "#5a9c6e", "#8c4a7a"),
+    D("Balloon recoloured", 180, 128, 28, "balloon", "#c94f4f", "#5a7dc9"),
+    D("Oil bottle turned violet", 316, 196, 24, "bottle", "#d9a83c", "#7a4a8c"),
+    D("Ledger book recoloured", 448, 204, 24, "book", "#8c3c2e", "#2e7d6e"),
+    D("Stall flower recoloured", 236, 196, 26, "flower", "#f2b84c", "#e86a9c"),
+    D("Fig sign made pigs", 128, 258, 40, "sign", "FIGS", "PIGS"),
+    D("Market cat turned ginger", 356, 282, 30, "cat", "#5a5f6e", "#e8863c"),
+    D("Square flag recoloured", 456, 84, 30, "flag", "#e8b64c", "#c94f4f"),
+    D("Prize melon swapped", 262, 262, 24, "orb", "#8cc95e", "#e86a9c"),
+  ]},
+  { name: "Observatory Roof", par: 210, paint: paintObservatory, diffs: [
+    D("North star erased", 330, 44, 26, "star", 1, 0),
+    D("Ringed planet recoloured", 428, 96, 34, "planet", "#c9a8e8", "#8ce8d4"),
+    D("Telescope re-aimed", 128, 196, 42, "scope", -0.62, -0.18),
+    D("Roof lantern turned rose", 466, 196, 28, "lantern", "#ffd98a", "#ff9cb8"),
+    D("Sidereal clock reset", 262, 140, 30, "clock", 11, 6),
+    D("Compass sign flipped", 300, 282, 42, "sign", "NORTH", "SOUTH"),
+    D("Star atlas recoloured", 368, 238, 24, "book", "#33415e", "#8c3c5e"),
+    D("Chart candle snuffed", 442, 256, 26, "candle", 1, 0),
+    D("Nightjar painted out", 206, 74, 28, "bird", 1, 0),
+    D("Dome window darkened", 84, 226, 26, "win", 1, 0),
+    D("Observatory flag recoloured", 36, 128, 30, "flag", "#5a7dc9", "#e8b64c"),
+  ]},
+];
+
+/* ---- state ---- */
+const params = new URLSearchParams(location.search);
+const SHOT = params.get("shot") || "";
+let sceneIdx = 0, found = new Set(), thread = 40, score = 0, streak = 0;
+let timeLeft = SCENES[0].par, playing = false, finished = false;
+let frays = 0, hints = 0, hintIdx = -1, hintUntil = 0;
+let needle = { side: 1, x: 250, y: 160 };
+let frayMark = null; /* {side,x,y,until} */
+let records = {};    /* sceneIdx -> {mended,frays,hints,thread,time,stars,score} */
+let best = {};
+try { best = JSON.parse(localStorage.getItem("mendlight-best") || "{}"); } catch (e) { best = {}; }
+let lastTick = performance.now();
+
+const scene = () => SCENES[sceneIdx];
+const remaining = () => scene().diffs.length - found.size;
+const mult = () => Math.min(5, 1 + streak);
+function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function say(text, bad) { const m = $("msg"); m.textContent = text; m.className = bad ? "bad" : ""; }
+
+/* ---- procedural WebAudio: stitch, fray, hint, fanfare ---- */
+let AC = null;
+function tone(freq, dur, type, vol, when, slide) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime + (when || 0);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+    g.gain.setValueAtTime(vol || 0.12, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch (e) { /* silent tailor */ }
+}
+const sfx = {
+  mend() { tone(660, 0.14, "triangle", 0.14); tone(990, 0.2, "triangle", 0.12, 0.07); tone(1320, 0.26, "sine", 0.1, 0.15); },
+  fray() { tone(220, 0.28, "sawtooth", 0.07, 0, 110); },
+  hint() { tone(1560, 0.3, "sine", 0.08, 0, 2090); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.34, "triangle", 0.13, i * 0.13)); },
+  tick() { tone(1180, 0.05, "square", 0.03); },
+};
+
+/* ---- rendering ---- */
+function stitchRing(c, d, t) {
+  c.save();
+  c.strokeStyle = "#e8b64c"; c.lineWidth = 3; c.setLineDash([7, 5]);
+  c.lineDashOffset = -t / 60;
+  c.beginPath(); c.arc(d.x, d.y, d.r, 0, 7); c.stroke();
+  c.setLineDash([]);
+  /* cross-stitches around the ring */
+  c.strokeStyle = "#ffd98a"; c.lineWidth = 2;
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + 0.39;
+    const px = d.x + Math.cos(a) * d.r, py = d.y + Math.sin(a) * d.r;
+    line(c, px - 3.5, py - 3.5, px + 3.5, py + 3.5, "#ffd98a", 2);
+    line(c, px + 3.5, py - 3.5, px - 3.5, py + 3.5, "#ffd98a", 2);
+  }
+  circ(c, d.x + d.r * 0.72, d.y - d.r * 0.72, 8, "#e8b64c");
+  txt(c, "✓", d.x + d.r * 0.72, d.y - d.r * 0.72 + 1, 11, "#3d2f16", "center", true);
+  c.restore();
+}
+function drawPanel(c, isRight, t) {
+  scene().paint(c, t);
+  scene().diffs.forEach((d, i) => {
+    const healed = !isRight || found.has(i);
+    paintDiff(c, d, healed ? d.a : d.b);
+  });
+  scene().diffs.forEach((d, i) => { if (found.has(i)) stitchRing(c, d, t); });
+  if (isRight && hintIdx >= 0 && performance.now() < hintUntil) {
+    const d = scene().diffs[hintIdx];
+    const pulse = 1 + Math.sin(t / 130) * 0.16;
+    glow(c, d.x, d.y, d.r * 2.1 * pulse, "rgba(255,217,138,.55)");
+    c.strokeStyle = "rgba(255,233,168,.95)"; c.lineWidth = 2.5; c.setLineDash([3, 6]);
+    c.beginPath(); c.arc(d.x, d.y, d.r * 1.25 * pulse, 0, 7); c.stroke(); c.setLineDash([]);
+    starShape(c, d.x, d.y - d.r - 12, 8, "#ffe9a8");
+  }
+  if (frayMark && frayMark.side === (isRight ? 1 : 0) && performance.now() < frayMark.until) {
+    const { x, y } = frayMark;
+    line(c, x - 13, y - 13, x + 13, y + 13, "#ff6b6b", 5);
+    line(c, x + 13, y - 13, x - 13, y + 13, "#ff6b6b", 5);
+    c.strokeStyle = "rgba(255,107,107,.7)"; c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y, 20, 0, 7); c.stroke();
+  }
+  if ((needle.side === 1) === isRight && playing && !SHOT) {
+    const { x, y } = needle;
+    c.strokeStyle = "rgba(95,212,196,.95)"; c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y, 13, 0, 7); c.stroke();
+    line(c, x - 19, y, x - 7, y, "#5fd4c4", 2); line(c, x + 7, y, x + 19, y, "#5fd4c4", 2);
+    line(c, x, y - 19, x, y - 7, "#5fd4c4", 2); line(c, x, y + 7, x, y + 19, "#5fd4c4", 2);
+    circ(c, x, y, 2, "#5fd4c4");
+  }
+  /* soft vignette, like old canvas under glass */
+  const v = c.createRadialGradient(250, 160, 190, 250, 160, 360);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(20,12,40,.28)");
+  c.fillStyle = v; c.fillRect(0, 0, W, H);
+}
+function refreshHud() {
+  $("p-remain").textContent = remaining();
+  $("p-thread").textContent = thread;
+  $("p-time").textContent = fmt(timeLeft);
+  $("p-streak").textContent = "×" + mult();
+  $("p-score").textContent = score;
+  $("p-thread").parentElement.className = "pill" + (thread < 12 ? " low" : "");
+  $("p-time").parentElement.className = "pill" + (timeLeft <= 20 && playing ? " low" : "");
+  $("cap-left").textContent = scene().name + " · par " + fmt(scene().par);
+  $("fig-left").className = needle.side === 0 ? "active" : "";
+  $("fig-right").className = needle.side === 1 ? "active" : "";
+  $("btn-hint").disabled = !playing || finished || thread < 12 || remaining() === 0;
+  const led = $("ledger"); led.innerHTML = "";
+  scene().diffs.forEach((d, i) => {
+    const li = document.createElement("li");
+    li.className = found.has(i) ? "done" : "todo";
+    li.textContent = found.has(i) ? d.name : "— unmended lie —";
+    led.appendChild(li);
+  });
+  [...$("tabs").children].forEach((b, i) => b.className = i === sceneIdx ? "on" : "");
+}
+
+/* ---- game flow ---- */
+function show(view) {
+  for (const v of ["play", "atlas", "audit"])
+    $("view-" + v).className = "view" + (v === view ? " on" : "");
+  if (view === "atlas") renderAtlas();
+  if (view === "audit") renderAudit();
+}
+function startScene(i, keepScore) {
+  sceneIdx = i; found = new Set(); streak = 0; frays = 0; hints = 0;
+  hintIdx = -1; frayMark = null; finished = false; playing = true;
+  if (!keepScore) { score = 0; thread = 40; }
+  timeLeft = scene().par;
+  needle = { side: 1, x: 250, y: 160 };
+  $("btn-next").style.display = "none";
+  show("play"); refreshHud();
+  say(scene().name + " — " + scene().diffs.length + " lies are sewn into the forgery. Par " + fmt(scene().par) + ".");
+}
+function starsFor() {
+  let s = 3;
+  if (timeLeft < scene().par * 0.22) s--;
+  if (frays >= 3 || hints >= 2) s--;
+  if (frays >= 6) s--;
+  return Math.max(1, s);
+}
+function finishScene(won) {
+  finished = true; playing = false;
+  const bonus = won ? Math.ceil(timeLeft) * 5 + thread * 2 : 0;
+  score += bonus;
+  const stars = won ? starsFor() : 0;
+  records[sceneIdx] = {
+    mended: found.size, total: scene().diffs.length, frays, hints,
+    thread, time: Math.ceil(scene().par - timeLeft), stars, bonus,
+  };
+  if (won && stars > (best[sceneIdx] || 0)) {
+    best[sceneIdx] = stars;
+    try { localStorage.setItem("mendlight-best", JSON.stringify(best)); } catch (e) {}
+  }
+  $("btn-next").style.display = sceneIdx < SCENES.length - 1 ? "" : "none";
+  if (won) {
+    sfx.win();
+    say("✂ " + scene().name + " mended whole — " + "★".repeat(stars) + "☆".repeat(3 - stars) +
+        " · time bonus +" + bonus + ". The forgery is the original again.");
+  } else {
+    sfx.fray();
+    say("The clock ran out with " + remaining() + " lie(s) still loose in " + scene().name + ". Restart, or pick another canvas.", true);
+  }
+  refreshHud();
+}
+function stitch(side, x, y) {
+  if (!playing || finished) return;
+  let hit = -1, bestDist = 1e9;
+  scene().diffs.forEach((d, i) => {
+    if (found.has(i)) return;
+    const dist = Math.hypot(d.x - x, d.y - y);
+    if (dist <= Math.max(d.r, 27) && dist < bestDist) { hit = i; bestDist = dist; }
+  });
+  if (hit >= 0) {
+    found.add(hit);
+    const gained = 100 * mult();
+    score += gained; thread += 6; streak++;
+    if (hintIdx === hit) hintIdx = -1;
+    sfx.mend();
+    say("✂ Mended: " + scene().diffs[hit].name + "  +" + gained + " (×" + mult() + " streak) · +6 thread · " +
+        remaining() + " left.");
+    if (remaining() === 0) finishScene(true);
+  } else {
+    /* already-mended spot: gentle no-op, no fray */
+    const already = scene().diffs.some((d, i) => found.has(i) && Math.hypot(d.x - x, d.y - y) <= Math.max(d.r, 27));
+    if (already) { say("That seam is already sewn shut in gold."); refreshHud(); return; }
+    frays++; streak = 0; thread = Math.max(0, thread - 8); timeLeft -= 8;
+    frayMark = { side, x, y, until: performance.now() + 1100 };
+    sfx.fray();
+    say("✗ The canvas frays — no lie there. −8s, −8 thread, streak lost.", true);
+    if (timeLeft <= 0) { timeLeft = 0; finishScene(false); }
+  }
+  refreshHud();
+}
+function useHint() {
+  if (!playing || finished || thread < 12 || remaining() === 0) return;
+  const open = scene().diffs.map((d, i) => i).filter(i => !found.has(i));
+  hintIdx = open[Math.floor(Math.random() * open.length)];
+  hintUntil = performance.now() + 2600;
+  thread -= 12; hints++;
+  sfx.hint();
+  say("✦ Gold shimmer on the forgery — a lie glitters there. −12 thread.");
+  refreshHud();
+}
+
+/* ---- atlas & audit ---- */
+function starStr(n) {
+  return "<span class='stars'>" + "★".repeat(n) + "<span class='off'>" + "★".repeat(3 - n) + "</span></span>";
+}
+function renderAtlas() {
+  const box = $("cards"); box.innerHTML = "";
+  SCENES.forEach((s, i) => {
+    const rec = records[i];
+    const b = document.createElement("button");
+    b.className = "card";
+    b.innerHTML = "<h3>" + (i + 1) + " · " + s.name + "</h3>" + starStr(best[i] || 0) +
+      "<div class='meta'>" + s.diffs.length + " differences · par " + fmt(s.par) + "<br>" +
+      (rec ? "This sitting: " + rec.mended + "/" + rec.total + " mended · " + rec.frays + " frays · " + rec.hints + " hints"
+           : "Not attempted this sitting") + "</div>";
+    b.onclick = () => startScene(i, true);
+    box.appendChild(b);
+  });
+}
+function renderAudit() {
+  let tm = 0, tt = 0, tf = 0, th = 0, tthread = 0, ttime = 0, tstars = 0, done = 0;
+  let html = "<tr><th>Scene</th><th>Mended</th><th>Frays</th><th>Hints</th><th>Thread left</th><th>Time</th><th>Stars</th></tr>";
+  SCENES.forEach((s, i) => {
+    const r = records[i];
+    if (r) {
+      tm += r.mended; tt += r.total; tf += r.frays; th += r.hints;
+      tthread += r.thread; ttime += r.time; tstars += r.stars;
+      if (r.mended === r.total) done++;
+      html += "<tr><td>" + s.name + "</td><td>" + r.mended + "/" + r.total + "</td><td>" + r.frays +
+        "</td><td>" + r.hints + "</td><td>" + r.thread + "</td><td>" + fmt(r.time) + "</td><td>" +
+        "★".repeat(r.stars) + "☆".repeat(3 - r.stars) + "</td></tr>";
+    } else {
+      html += "<tr><td>" + s.name + "</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>☆☆☆</td></tr>";
+    }
+  });
+  html += "<tr class='total'><td>Total · score " + score + "</td><td>" + tm + "/" + tt + "</td><td>" + tf +
+    "</td><td>" + th + "</td><td>" + tthread + "</td><td>" + fmt(ttime) + "</td><td>" + tstars + "/18</td></tr>";
+  $("audit-table").innerHTML = html;
+  let grade = "–", note = "Mend a scene and the tailor will grade your hand.";
+  if (tt > 0) {
+    const ratio = tm / tt, clean = Math.max(0, 1 - (tf + th * 1.5) / Math.max(1, tm));
+    const g = ratio * 0.7 + clean * 0.3;
+    grade = done === 6 && g > 0.92 ? "S" : g > 0.85 ? "A" : g > 0.68 ? "B" : "C";
+    note = done + " of 6 canvases mended whole · " + tm + " lies sewn shut · " + tf + " frays · " + th +
+      " hints. " + (grade === "S" ? "A master tailor — the forgeries never stood a chance."
+        : grade === "A" ? "Fine, even stitching."
+        : grade === "B" ? "Honest seams; fewer frays would gild them."
+        : "The canvas holds, though the thread remembers every fray.");
+  }
+  $("grade").textContent = grade;
+  $("grade-note").innerHTML = "<b style='color:#ffd98a'>Mend Audit</b> — " + note;
+}
+
+/* ---- input ---- */
+function canvasPos(cv, ev) {
+  const r = cv.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height };
+}
+cvL.addEventListener("click", ev => { const p = canvasPos(cvL, ev); needle = { side: 0, x: p.x, y: p.y }; stitch(0, p.x, p.y); });
+cvR.addEventListener("click", ev => { const p = canvasPos(cvR, ev); needle = { side: 1, x: p.x, y: p.y }; stitch(1, p.x, p.y); });
+$("btn-hint").onclick = useHint;
+$("btn-atlas").onclick = () => show("atlas");
+$("btn-audit").onclick = () => show("audit");
+$("btn-restart").onclick = () => startScene(sceneIdx, true);
+$("btn-next").onclick = () => { if (sceneIdx < SCENES.length - 1) startScene(sceneIdx + 1, true); };
+SCENES.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.textContent = (i + 1) + " " + s.name.split(" ")[0];
+  b.title = s.name + " — " + s.diffs.length + " differences";
+  b.onclick = () => startScene(i, true);
+  $("tabs").appendChild(b);
+});
+document.addEventListener("keydown", ev => {
+  const step = ev.shiftKey ? 26 : 11;
+  if (ev.key === "Tab") { ev.preventDefault(); needle.side = 1 - needle.side; refreshHud(); }
+  else if (ev.key.startsWith("Arrow")) {
+    ev.preventDefault();
+    if (ev.key === "ArrowLeft") needle.x = Math.max(8, needle.x - step);
+    if (ev.key === "ArrowRight") needle.x = Math.min(W - 8, needle.x + step);
+    if (ev.key === "ArrowUp") needle.y = Math.max(8, needle.y - step);
+    if (ev.key === "ArrowDown") needle.y = Math.min(H - 8, needle.y + step);
+  }
+  else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); stitch(needle.side, needle.x, needle.y); }
+  else if (ev.key === "h" || ev.key === "H") useHint();
+  else if (ev.key === "a" || ev.key === "A") show("atlas");
+  else if (ev.key === "u" || ev.key === "U") show("audit");
+  else if (ev.key >= "1" && ev.key <= "6") startScene(Number(ev.key) - 1, true);
+});
+
+/* ---- main loop: clock + repaint (stitch dash crawls, hint shimmers) ---- */
+function loop(now) {
+  const dt = Math.min(0.1, (now - lastTick) / 1000);
+  lastTick = now;
+  if (playing && !finished && !SHOT) {
+    const before = Math.ceil(timeLeft);
+    timeLeft -= dt;
+    if (Math.ceil(timeLeft) !== before) {
+      if (timeLeft <= 10.5 && timeLeft > 0) sfx.tick();
+      refreshHud();
+    }
+    if (timeLeft <= 0) { timeLeft = 0; finishScene(false); }
+  }
+  drawPanel(ctxL, false, now);
+  drawPanel(ctxR, true, now);
+  requestAnimationFrame(loop);
+}
+
+/* ---- screenshot presets: ?shot=play1|play2|atlas|audit ---- */
+function preset() {
+  if (SHOT === "play1") {
+    startScene(0, false);
+    [0, 2, 5].forEach(i => found.add(i));
+    thread = 46; score = 700; streak = 3; timeLeft = 104;
+    hintIdx = 1; hintUntil = performance.now() + 60000;
+    say("✂ Mended: Pier sign renumbered  +300 (×4 streak) · +6 thread · 4 left.");
+  } else if (SHOT === "play2") {
+    startScene(4, false);
+    [0, 2, 6, 7].forEach(i => found.add(i));
+    thread = 38; score = 1450; streak = 4; timeLeft = 121;
+    say("✂ Mended: Market cat turned ginger  +500 (×5 streak) · +6 thread · 6 left.");
+  } else if (SHOT === "atlas" || SHOT === "audit") {
+    startScene(0, false);
+    records = {
+      0: { mended: 7, total: 7, frays: 1, hints: 0, thread: 58, time: 96, stars: 3, bonus: 386 },
+      1: { mended: 8, total: 8, frays: 2, hints: 1, thread: 44, time: 128, stars: 2, bonus: 273 },
+      2: { mended: 9, total: 9, frays: 0, hints: 0, thread: 71, time: 141, stars: 3, bonus: 337 },
+      3: { mended: 9, total: 9, frays: 3, hints: 1, thread: 39, time: 152, stars: 2, bonus: 218 },
+      4: { mended: 6, total: 10, frays: 2, hints: 1, thread: 38, time: 74, stars: 0, bonus: 0 },
+    };
+    best = { 0: 3, 1: 2, 2: 3, 3: 2 };
+    score = 4850; thread = 38;
+    [0, 2, 5].forEach(i => found.add(i));
+    show(SHOT);
+    say(SHOT === "atlas" ? "Atlas of Mends — four canvases whole, Market Square still loose."
+                         : "Mend Audit — every seam, fray and hint, accounted.");
+  } else {
+    const s = Math.min(6, Math.max(1, Number(params.get("scene") || 1)));
+    startScene(s - 1, false);
+  }
+  refreshHud();
+}
+preset();
+requestAnimationFrame(loop);
+</script>
+</script>
+</body>
+</html>
